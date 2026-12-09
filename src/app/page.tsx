@@ -1,58 +1,111 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Building2, MapPin, ShieldCheck } from "lucide-react";
-import { SearchBar, RoomCard } from "@/components/site";
-import { getAreas, listPublicRooms } from "@/lib/rooms";
-import { PINNED_AREAS } from "@/lib/constants";
-import type { PublicRoom } from "@/lib/rooms";
+import { ArrowDownRight, ArrowRight, ShieldCheck } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+const heroPhoto = "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=85";
+const detailPhoto = "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1300&q=85";
 
-export default async function HomePage() {
-  let areas = PINNED_AREAS.map((name) => ({ name, count: 0 }));
-  let rooms: PublicRoom[] = [];
-  let dataMessage = process.env.DATABASE_URL ? "" : "Room listings will appear here once the Supabase database is connected.";
-  if (process.env.DATABASE_URL) {
-    try {
-      const [loadedAreas, loadedRooms] = await Promise.all([getAreas(), listPublicRooms()]);
-      areas = loadedAreas.length ? loadedAreas : areas;
-      rooms = loadedRooms.slice(0, 3);
-    } catch (error) {
-      console.error("Homepage listings could not be loaded:", error);
-      dataMessage = "Room listings are temporarily unavailable. Please try again shortly.";
-    }
-  }
-  return <main>
-    <section className="hero-section">
-      <div className="hero-orb hero-orb-one" /><div className="hero-orb hero-orb-two" />
-      <div className="container hero-layout">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-dot" /> YOUR DEHRADUN ROOM SEARCH STARTS HERE</div>
-          <h1>Find your room<br />in <em>Dehradun.</em></h1>
-          <p>Verified PGs and rooms near Graphic Era University.</p>
-          <div className="hero-trust"><span><ShieldCheck size={17} /> Broker-assisted search</span><span><BadgeCheck size={17} /> Local area guidance</span></div>
+export default function HomePage() {
+  return (
+    <main>
+      <section className="hero">
+        <div className="container">
+          <div className="hero-layout">
+            <div className="hero-copy">
+              <span className="eyebrow">A more thoughtful way to rent</span>
+              <h1>Find a place to feel <em>at home.</em></h1>
+              <p>Roomito brings people looking for a room together with the people who have one to share. Simple, personal, and built around a real conversation.</p>
+              <div className="hero-actions">
+                <Link className="button button-primary" href="/find-room">Find a room <ArrowRight aria-hidden="true" /></Link>
+                <Link className="button button-outline" href="/list-room">List your room <ArrowRight aria-hidden="true" /></Link>
+              </div>
+              <div className="hero-note"><ShieldCheck size={16} aria-hidden="true" /> Your enquiry goes directly to the Roomito team.</div>
+            </div>
+            <div className="hero-photo">
+              <Image src={heroPhoto} alt="Warm, sunlit living room with calm natural tones" fill priority sizes="(max-width: 700px) 100vw, 58vw" unoptimized />
+              <div className="photo-caption"><b>A room of your own</b>Start with what matters to you.</div>
+            </div>
+          </div>
+          <div className="hero-bottom"><span>Roomito — find your next place, simply.</span><span>Find a room · List a room</span></div>
         </div>
-        <div className="hero-card">
-          <div className="hero-card-heading"><div><span className="eyebrow small">LET&apos;S FIND YOUR FIT</span><h2>Start your search</h2></div><div className="hero-card-icon"><MapPin size={22} /></div></div>
-          <SearchBar areas={areas} />
-          <div className="quick-areas"><span>Popular areas</span>{areas.slice(0, 3).map((area) => <Link key={area.name} href={`/rooms?area=${encodeURIComponent(area.name)}`}>{area.name}</Link>)}</div>
+      </section>
+
+      <section className="services" aria-labelledby="services-title">
+        <div className="container">
+          <div className="section-heading">
+            <span className="eyebrow">Two simple ways to begin</span>
+            <h2 id="services-title">What brings you <em>here?</em></h2>
+            <p>Tell us what you are looking for, or share a room you have available. Our team will take it from there.</p>
+          </div>
+          <div className="service-grid">
+            <Link href="/find-room" className="service-card">
+              <div className="service-top"><span className="service-index">01</span><ArrowDownRight size={20} aria-hidden="true" /></div>
+              <div><h3>Find a room</h3><p>Share your preferred location, room type, and budget. We’ll be in touch with options that fit.</p><span className="service-link">Send a renter enquiry <ArrowRight size={15} aria-hidden="true" /></span></div>
+            </Link>
+            <Link href="/list-room" className="service-card">
+              <div className="service-top"><span className="service-index">02</span><ArrowDownRight size={20} aria-hidden="true" /></div>
+              <div><h3>List your room</h3><p>Tell us about your property and add a few photographs. Our team will contact you about the next steps.</p><span className="service-link">Share your property <ArrowRight size={15} aria-hidden="true" /></span></div>
+            </Link>
+          </div>
         </div>
-      </div>
-      <div className="container hero-bottom">
-        <span>Helping you find your next place in the city.</span><span className="hero-location"><MapPin size={15} /> Dehradun, Uttarakhand</span>
-      </div>
-    </section>
+      </section>
 
-    <section className="container intent-section">
-      <Link href="/requirements" className="intent-card intent-primary"><span className="intent-icon"><Building2 size={22} /></span><span><b>Looking for a room?</b><small>Tell us what you need and we&apos;ll help you find a match.</small></span><ArrowRight size={20} /></Link>
-      <Link href="/owner" className="intent-card"><span className="intent-icon soft-orange"><BadgeCheck size={22} /></span><span><b>Have a room to rent out?</b><small>Share your listing with room seekers in Dehradun.</small></span><ArrowRight size={20} /></Link>
-    </section>
+      <section className="how-section" id="how-it-works" aria-labelledby="how-title">
+        <div className="container how-layout">
+          <div className="how-intro">
+            <span className="eyebrow">How Roomito works</span>
+            <h2 id="how-title">A good match starts with a <em>conversation.</em></h2>
+            <p>No accounts, complicated searches, or public listings to sort through. Just tell us what you need and our team will follow up.</p>
+          </div>
+          <div className="steps">
+            <article className="step"><span className="step-number">01</span><div><h3>Share the details</h3><p>Send your requirements or property information through a short form.</p></div></article>
+            <article className="step"><span className="step-number">02</span><div><h3>Our team receives it</h3><p>Your enquiry is forwarded privately to Roomito so we can understand what you need.</p></div></article>
+            <article className="step"><span className="step-number">03</span><div><h3>We’ll be in touch</h3><p>A Roomito team member will contact you using the phone number you provide.</p></div></article>
+          </div>
+        </div>
+      </section>
 
-    <section className="section container">
-      <div className="section-heading"><div><span className="eyebrow">A PLACE TO CALL YOUR OWN</span><h2>Recently listed <em>rooms</em></h2><p>Browse available options around Dehradun.</p></div><Link className="text-link" href="/rooms">Explore all rooms <ArrowRight size={17} /></Link></div>
-      {dataMessage && <p className="data-notice" role="status">{dataMessage}</p>}
-      {rooms.length ? <div className="room-grid">{rooms.map((room) => <RoomCard key={room.id} room={room} />)}</div> : <div className="empty-public"><div className="empty-illustration"><Building2 size={30} /></div><h3>{dataMessage ? "Listings are getting ready" : "Good rooms are worth waiting for"}</h3><p>{dataMessage || "There aren’t any approved listings just yet. Tell us what you’re looking for and we’ll be in touch."}</p><Link className="button button-blue" href={dataMessage ? "/contact" : "/requirements"}>{dataMessage ? "Contact the broker" : "Share your requirements"} <ArrowRight size={16} /></Link></div>}
-    </section>
+      <section className="about-section" id="about" aria-labelledby="about-title">
+        <div className="container about-layout">
+          <div className="about-photo">
+            <Image src={detailPhoto} alt="Quiet, thoughtfully furnished room with natural textures" fill sizes="(max-width: 700px) 100vw, 50vw" unoptimized />
+          </div>
+          <div className="about-copy">
+            <span className="eyebrow">A little about us</span>
+            <h2 id="about-title">Finding a place. <em>Made simpler.</em></h2>
+            <p>Roomito is a Dehradun-based digital rental platform built to simplify the way people discover and rent accommodation. We connect students, working professionals, and room seekers with property owners, offering access to PGs, hostels, and rooms for rent.</p>
+            <p>We believe finding a place to live should be simple, transparent, and hassle-free. Through our digital platform and personalized rental assistance, we help individuals find accommodation that matches their lifestyle, requirements, and budget.</p>
 
-    <section className="trust-band"><div className="container trust-band-inner"><div><span className="eyebrow">LOCAL KNOW-HOW, HUMAN HELP</span><h2>More than a listing.<br /><em>A helpful local connection.</em></h2></div><div className="trust-items"><p><ShieldCheck size={20} /> We help you connect with room owners</p><p><MapPin size={20} /> Focused on Graphic Era, Turner Road &amp; ISBT</p><p><BadgeCheck size={20} /> Clear brokerage, shared upfront</p></div></div></section>
-  </main>;
+            <div className="about-details">
+              <div>
+                <h3>Our Mission</h3>
+                <p>To simplify the rental experience by bridging the gap between room seekers and property owners through technology, transparency, and reliable assistance.</p>
+              </div>
+              <div>
+                <h3>Our Vision</h3>
+                <p>To build a trusted rental ecosystem where finding the right accommodation is effortless, accessible, and convenient for everyone.</p>
+              </div>
+              <div>
+                <h3>What We Offer</h3>
+                <ul>
+                  <li>Easy room, PG, and hostel discovery.</li>
+                  <li>Personalized rental assistance.</li>
+                  <li>Connections with property owners and managers.</li>
+                  <li>Accommodation near universities and key locations across Dehradun.</li>
+                  <li>A convenient and transparent rental experience.</li>
+                </ul>
+              </div>
+              <div className="founder-card">
+                <h3>Meet Our Founder</h3>
+                <strong>Syed Ali Mohammad</strong>
+                <span>Founder &amp; CEO, Roomito</span>
+                <p>Roomito was founded with a simple vision: to transform the traditional room-finding experience into a smarter, more connected digital journey. By combining technology with local rental expertise, Roomito aims to make accommodation discovery easier for everyone.</p>
+              </div>
+            </div>
+            <p className="about-tagline">Roomito — More than a room. A place to belong.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
 }

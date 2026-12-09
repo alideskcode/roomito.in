@@ -1,68 +1,30 @@
-# Rent Rooms Dehradun
+# Roomito
 
-A mobile-first Next.js room-brokering website with public listings, renter and owner accounts, private admin tools, Supabase Postgres, and Vercel Blob photos.
+A lightweight Next.js rental enquiry site. Renters can describe what they need, and room owners can send property details and photographs. Applications are forwarded to a configured Telegram chat; the site has no database, accounts, or public property listings.
 
-## Local setup
+## Setup
 
-1. Create a Supabase project.
-2. Copy `.env.example` to `.env.local` in the project root.
-3. In the Supabase Dashboard, open **Connect** and copy a Postgres connection string. Use the session pooler for local development on IPv4-only networks. For Vercel serverless functions, use the transaction pooler connection string. Replace `[YOUR-PASSWORD]` with your database password, URL-encoding reserved characters.
-4. Put the connection string in `.env.local` as `DATABASE_URL`. Fill in the other required values:
+1. Copy `.env.example` to `.env.local`.
+2. Set the Telegram bot token and destination chat ID in `.env.local`:
 
    ```dotenv
-   DATABASE_URL=                 # Supabase Postgres connection string
-   BLOB_READ_WRITE_TOKEN=        # Vercel Blob read/write token
-   NEXT_PUBLIC_SITE_URL=         # Public URL, for example https://your-domain.example
-   RENTROOMS_ADMIN_EMAIL=        # Admin login email
-   RENTROOMS_ADMIN_PASSWORD=     # Strong, unique admin password
-   RENTROOMS_SESSION_SECRET=     # Random secret of at least 32 characters
-   RESEND_API_KEY=               # Resend API key for password reset
-   RESEND_FROM_EMAIL=            # Verified sender address in Resend
+   TELEGRAM_BOT_TOKEN=
+   TELEGRAM_CHAT_ID=
    ```
 
-   Keep `.env.local` private and never commit it. Generate a session secret with:
-
-   ```powershell
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-   ```
-
-5. Apply the database schema migration from the project root:
-
-   ```powershell
-   supabase login
-   supabase link --project-ref YOUR_PROJECT_REF
-   supabase db push
-   ```
-
-   Find the project reference in the Supabase Dashboard URL or Project Settings. The migration creates the application tables and indexes, seeds the pinned areas, and enables row-level security. The app uses a private server-side Postgres connection; no Data API policies are created, so public/anonymous API access to these tables remains denied.
-6. Install dependencies and start the app:
+   Keep both values server-side. Do not prefix them with `NEXT_PUBLIC_` or commit `.env.local`.
+3. Install dependencies and start the site:
 
    ```powershell
    npm install
    npm run dev
    ```
 
-The public pages render without database configuration. Account, room, and admin features require the Supabase Postgres connection string and the migration above. The app does not create database tables at runtime. The migration creates a new, empty application schema; it does not transfer existing users, room listings, requests, or saved rooms from another database.
+The application endpoint is `/api/submit-application`. It sends application text with Telegram `sendMessage`, a single property photograph with `sendPhoto`, and multiple photographs with `sendMediaGroup`. Photographs are resized in the browser before upload and are not permanently stored by the website. If photo delivery fails after the application message succeeds, retries send only the undelivered photographs.
 
-## Deploy to Vercel
+The route uses in-memory rate limiting and short-lived delivery state for duplicate protection. This works per running application process; deployments with multiple serverless instances should also enable the hosting provider's request rate limiting for a shared limit.
 
-1. Add all eight environment variables above to the Vercel project settings for Production (and Preview if desired). Set `DATABASE_URL` to the Supabase transaction-pooler connection string for serverless deployments.
-2. Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS deployment URL.
-3. Import this project into Vercel and deploy.
-4. Open `/admin/login` and sign in with the configured admin email and password.
-
-Password reset links are delivered through Resend; configure a verified sender address before enabling that flow.
-
-## Important behavior
-
-- Public listing queries return only approved/booked room fields; owner names, owner mobile numbers and exact addresses remain admin-only.
-- Photos are stored privately in Vercel Blob and served through an access-checked image route. Approved/booked listing photos are public through the app; pending/cancelled photos require admin access.
-- Room images are converted to WebP, resized to at most 1200 px and compressed below 300,000 bytes before upload.
-- To add photos to an already-approved room, open the admin dashboard's Rooms tab and use Add room photos. Existing submissions are not uploaded automatically when Blob is configured later.
-- Sign-in cookies are HTTP-only; user passwords use bcrypt hashes; admin/user authentication and form endpoints are rate-limited.
-- Brokerage is 50% of one month's rent. Public broker contact: +91 98372 74296 and @rentroomsdehradun.
-
-## Checks
+## Validation
 
 ```powershell
 npm run typecheck

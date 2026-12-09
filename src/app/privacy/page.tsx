@@ -1,9 +1,26 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacy policy" };
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "How Roomito handles renter and property enquiries.",
+};
 
 export default function PrivacyPage() {
-  return <main><section className="page-intro"><div className="container"><span className="eyebrow">YOUR INFORMATION</span><h1>Privacy <em>policy</em></h1><p>How Rent Rooms Dehradun handles information submitted through this website.</p></div></section>
-    <section className="page-section container page-content"><h2>Information we collect</h2><p>Account details (name, mobile number, email and password hash), room listing details and renter requirements are collected to provide room broking services and account features. Passwords are stored as secure hashes, not readable text.</p><h2>Private listing information</h2><p>Owner names, owner mobile numbers and exact addresses are for broker and administrator use. They are never included in public listing pages. Pending and cancelled listing images are served only to authorized administrators through this website.</p><h2>How information is used</h2><p>We use the details you submit to review room listings, respond to requirements, manage accounts and contact you about the service. When you choose to continue to WhatsApp, your device opens a message addressed to Rent Rooms Dehradun.</p><h2>Data storage and security</h2><p>Information is stored in the application database. We use access controls, secure cookies and password hashing. No internet service can guarantee absolute security; please use a unique password and do not share your sign-in details.</p><h2>Your choices</h2><p>You can update your profile and password from your dashboard. For questions about the information you submitted, contact the broker using the details on our Contact page.</p></section>
-  </main>;
+  return (
+    <main className="privacy-page">
+      <article className="container privacy-content">
+        <span className="eyebrow">Privacy at Roomito</span>
+        <h1>Your details stay <em>private.</em></h1>
+        <p>Roomito collects only the details you choose to provide in a renter or property application so our team can respond to your enquiry.</p>
+        <h2>How we use your information</h2>
+        <p>Your name, phone number, preferences, property details, and any photographs you submit are forwarded to Roomito through Telegram. The information is used by our team to follow up about your request.</p>
+        <h2>No public owner profiles</h2>
+        <p>Owner names, phone numbers, and submitted property information are not published as public listings on this website.</p>
+        <h2>No permanent website storage</h2>
+        <p>Roomito does not store submitted application details or photographs in a website database or permanent website file storage. Information is transmitted to the configured Roomito Telegram chat and may remain there under that chat’s retention settings.</p>
+        <h2>Questions</h2>
+        <p>If you have a question about an application, use the same contact details you provided in the form and our team will be glad to help.</p>
+      </article>
+    </main>
+  );
 }
