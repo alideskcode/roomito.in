@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { FACILITIES, FURNISHING_STATUSES, ROOM_TYPES } from "@/lib/constants";
+import { getRoomById } from "@/data/rooms";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -286,6 +287,42 @@ function buildMessage(form: FormData, applicationType: string) {
     return { text };
   }
 
+  if (applicationType === "property-enquiry") {
+    const name = readText(form, "name", 100);
+    const listingId = readText(form, "listingId", 40);
+    const requirements = readText(form, "requirements", 1000, true);
+    if (!name || !listingId || requirements === null) return { error: "Check the required enquiry details and try again." };
+    const room = getRoomById(listingId);
+    if (!room) return { error: "The selected property is no longer available." };
+    const text = [
+      "🔔 NEW PROPERTY ENQUIRY",
+      "",
+      "━━━━━━━━━━━━━━━━━━",
+      "",
+      "CUSTOMER DETAILS",
+      "",
+      `👤 Name: ${name}`,
+      `📞 Phone: ${phone}`,
+      `📝 Requirements: ${requirements || "None"}`,
+      "",
+      "PROPERTY DETAILS",
+      "",
+      `🆔 Listing ID: ${room.listingId}`,
+      `🏠 Property: ${room.title}`,
+      `📍 Location: ${room.displayLocation}`,
+      `💰 Monthly Rent: ₹${formatAmount(room.monthlyRent)}`,
+      `🔐 Security Deposit: ₹${formatAmount(room.securityDeposit)}`,
+      `🏡 Property Type: ${room.propertyType}`,
+      `🤝 Brokerage: ₹${formatAmount(room.brokerageAmount)} (${room.brokeragePercentage}%)`,
+      "",
+      "━━━━━━━━━━━━━━━━━━",
+      "",
+      "Source: Roomito Website",
+      `Date & Time: ${submissionDate()}`,
+    ].join("\n");
+    return { text };
+  }
+
   if (applicationType !== "owner") return { error: "Choose a valid application type." };
   const ownerName = readText(form, "ownerName", 100);
   const title = readText(form, "title", 120);
@@ -355,7 +392,7 @@ export async function POST(request: Request) {
   const applicationType = form.get("applicationType");
   const phase = form.get("deliveryPhase");
   const requestId = form.get("requestId");
-  if ((applicationType !== "renter" && applicationType !== "owner") || (phase !== "application" && phase !== "photos") || !isRequestId(typeof requestId === "string" ? requestId : null)) {
+  if ((applicationType !== "renter" && applicationType !== "owner" && applicationType !== "property-enquiry") || (phase !== "application" && phase !== "photos") || !isRequestId(typeof requestId === "string" ? requestId : null)) {
     return jsonResponse({ error: "The submitted form is invalid. Check the information and try again." }, 400);
   }
   const id = requestId as string;

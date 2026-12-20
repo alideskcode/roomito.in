@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDownRight, ArrowRight, ShieldCheck } from "lucide-react";
+import { rooms } from "@/data/rooms";
+import { PropertyCard } from "@/components/property-card";
 
 const heroPhoto = "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=85";
 const detailPhoto = "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1300&q=85";
@@ -27,6 +29,19 @@ export default function HomePage() {
             </div>
           </div>
           <div className="hero-bottom"><span>Roomito — find your next place, simply.</span><span>Find a room · List a room</span></div>
+        </div>
+      </section>
+
+      <section className="available-section" aria-labelledby="available-title">
+        <div className="container">
+          <div className="section-heading">
+            <span className="eyebrow">Available Rooms</span>
+            <h2 id="available-title">A room ready to <em>feel like yours.</em></h2>
+            <p>Explore the current Roomito listing and send your enquiry directly to our team.</p>
+          </div>
+          <div className="property-grid">
+            {rooms.filter((room) => room.available).map((room) => <PropertyCard key={room.listingId} room={room} />)}
+          </div>
         </div>
       </section>
 
