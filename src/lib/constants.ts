@@ -1,5 +1,6 @@
 export const ROOM_TYPES = [
   "Single Room",
+  "1 RK",
   "Double Sharing",
   "1 BHK",
   "2 BHK",

@@ -1,6 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { FACILITIES, FURNISHING_STATUSES, ROOM_TYPES } from "@/lib/constants";
-import { getRoomById } from "@/data/rooms";
+import { getBrokerageAmount, getRoomById } from "@/data/rooms";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -294,6 +294,37 @@ function buildMessage(form: FormData, applicationType: string) {
     if (!name || !listingId || requirements === null) return { error: "Check the required enquiry details and try again." };
     const room = getRoomById(listingId);
     if (!room) return { error: "The selected property is no longer available." };
+    const brokerageAmount = getBrokerageAmount(room);
+    if (room.listingId === "RMT-002") {
+      const text = [
+        "🔔 NEW PROPERTY ENQUIRY",
+        "",
+        "━━━━━━━━━━━━━━━━━━",
+        "",
+        "👤 CUSTOMER DETAILS",
+        "",
+        `Name: ${name}`,
+        `Phone: ${phone}`,
+        `Requirements: ${requirements || "None"}`,
+        "",
+        "🏠 PROPERTY DETAILS",
+        "",
+        `Listing ID: ${room.listingId}`,
+        `Property: ${room.title}`,
+        `Location: ${room.displayLocation}`,
+        `Room Type: ${room.roomType}`,
+        `Property Type: ${room.propertyType}`,
+        `Monthly Rent: ₹${formatAmount(room.monthlyRent)}`,
+        `Security Deposit: ₹${formatAmount(room.securityDeposit)}`,
+        `Brokerage: ₹${formatAmount(brokerageAmount)} (${room.brokeragePercentage}%)`,
+        "",
+        "━━━━━━━━━━━━━━━━━━",
+        "",
+        "Source: Roomito Website",
+        `Date & Time: ${submissionDate()}`,
+      ].join("\n");
+      return { text };
+    }
     const text = [
       "🔔 NEW PROPERTY ENQUIRY",
       "",
@@ -313,7 +344,7 @@ function buildMessage(form: FormData, applicationType: string) {
       `💰 Monthly Rent: ₹${formatAmount(room.monthlyRent)}`,
       `🔐 Security Deposit: ₹${formatAmount(room.securityDeposit)}`,
       `🏡 Property Type: ${room.propertyType}`,
-      `🤝 Brokerage: ₹${formatAmount(room.brokerageAmount)} (${room.brokeragePercentage}%)`,
+      `🤝 Brokerage: ₹${formatAmount(brokerageAmount)} (${room.brokeragePercentage}%)`,
       "",
       "━━━━━━━━━━━━━━━━━━",
       "",

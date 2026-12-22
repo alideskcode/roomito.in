@@ -36,10 +36,10 @@ export default function HomePage() {
         <div className="container">
           <div className="section-heading">
             <span className="eyebrow">Available Rooms</span>
-            <h2 id="available-title">A room ready to <em>feel like yours.</em></h2>
-            <p>Explore the current Roomito listing and send your enquiry directly to our team.</p>
+            <h2 id="available-title">Find a space that <em>feels like yours.</em></h2>
+            <p>Explore available rooms near Graphic Era University and connect directly with the Roomito team.</p>
           </div>
-          <div className="property-grid">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
             {rooms.filter((room) => room.available).map((room) => <PropertyCard key={room.listingId} room={room} />)}
           </div>
         </div>

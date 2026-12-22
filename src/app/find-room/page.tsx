@@ -18,7 +18,7 @@ export default function FindRoomPage() {
             <h1>Available rooms in <em>Dehradun.</em></h1>
             <p>View the current Roomito listing and contact our team directly about the room that fits you.</p>
           </header>
-          <div className="property-grid">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
             {rooms.filter((room) => room.available).map((room) => <PropertyCard key={room.listingId} room={room} />)}
           </div>
         </section>

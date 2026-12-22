@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent, type TouchEvent } from "react";
 import { Check, ChevronLeft, ChevronRight, CircleAlert, LoaderCircle, MapPin, X } from "lucide-react";
-import type { RoomListing } from "@/data/rooms";
+import { getBrokerageAmount, type RoomListing } from "@/data/rooms";
 
 type ModalState = "closed" | "enquiry" | "success";
 type ApiResult = { message?: string; error?: string };
@@ -49,13 +49,15 @@ export function PropertyCard({ room }: { room: RoomListing }) {
     document.body.style.overflow = "hidden";
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape") setViewerOpen(false);
+      if (event.key === "ArrowLeft") setActiveImage((current) => (current - 1 + room.images.length) % room.images.length);
+      if (event.key === "ArrowRight") setActiveImage((current) => (current + 1) % room.images.length);
     }
     document.addEventListener("keydown", closeOnEscape);
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [viewerOpen]);
+  }, [viewerOpen, room.images.length]);
 
   function navigateImage(direction: number) {
     setActiveImage((current) => (current + direction + room.images.length) % room.images.length);
@@ -125,7 +127,7 @@ export function PropertyCard({ room }: { room: RoomListing }) {
     <>
       <article className="property-card">
         <div className="property-gallery">
-          <div className="property-main-photo">
+          <div className="property-main-photo" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
             <button className="property-main-button" type="button" onClick={() => setViewerOpen(true)} aria-label={`Open full-screen room photograph ${activeImage + 1}`}>
               <Image key={room.images[activeImage]} className="property-main-image" src={room.images[activeImage]} alt={`${room.title} — actual room photograph ${activeImage + 1}`} fill sizes="(max-width: 620px) 100vw, (max-width: 850px) 80vw, 52vw" quality={90} priority />
               <span className="property-availability">Available</span>
@@ -134,18 +136,11 @@ export function PropertyCard({ room }: { room: RoomListing }) {
             <button className="gallery-arrow gallery-arrow-right" type="button" onClick={() => navigateImage(1)} aria-label="Next room photograph"><ChevronRight size={21} /></button>
             <span className="property-image-counter" aria-live="polite">{activeImage + 1}/{room.images.length}</span>
           </div>
-          <div className="property-thumbnails" aria-label="Room photographs">
-            {room.images.map((image, index) => (
-              <button key={image} type="button" className={activeImage === index ? "property-thumb is-active" : "property-thumb"} onClick={() => setActiveImage(index)} aria-label={`Show room photograph ${index + 1}`} aria-pressed={activeImage === index}>
-                <Image src={image} alt="" fill sizes="(max-width: 620px) 18vw, 90px" quality={90} />
-              </button>
-            ))}
-          </div>
         </div>
         <div className="property-content">
           <div className="property-heading">
             <div>
-              <span className="property-label">{room.propertyType} property</span>
+              {room.propertyType && <span className="property-label">{room.propertyType} property</span>}
               <h3>{room.title}</h3>
             </div>
             <span className="listing-id">{room.listingId}</span>
@@ -154,11 +149,11 @@ export function PropertyCard({ room }: { room: RoomListing }) {
           <div className="property-facts">
             <div><span>Monthly rent</span><strong>₹{formatAmount(room.monthlyRent)}</strong></div>
             <div><span>Security deposit</span><strong>₹{formatAmount(room.securityDeposit)}</strong></div>
-            <div><span>Room type</span><strong>{room.roomType}</strong></div>
-            <div><span>Property type</span><strong>{room.propertyType}</strong></div>
+            {room.roomType && <div><span>Room type</span><strong>{room.roomType}</strong></div>}
+            {room.propertyType && <div><span>Property type</span><strong>{room.propertyType}</strong></div>}
           </div>
           <button className="button button-primary property-contact" type="button" onClick={openEnquiry}>Contact Roomito</button>
-          <p className="property-brokerage">One-time brokerage: {room.brokeragePercentage}% of monthly rent (₹{formatAmount(room.brokerageAmount)}).</p>
+          <p className="property-brokerage">One-time brokerage: {room.brokeragePercentage}% of monthly rent (₹{formatAmount(getBrokerageAmount(room))}).</p>
         </div>
       </article>
 
@@ -190,9 +185,9 @@ export function PropertyCard({ room }: { room: RoomListing }) {
                 <h2 id="enquiry-modal-title">Enquire about this room</h2>
                 <div className="modal-property-summary">
                   <div className="modal-summary-photo"><Image src={room.images[0]} alt="" fill sizes="100px" /></div>
-                  <div><strong>{room.title}</strong><span>{room.displayLocation}</span><b>₹{formatAmount(room.monthlyRent)} / month</b></div>
+                  <div><strong>{room.title}</strong><span>{room.displayLocation}</span><b>₹{formatAmount(room.monthlyRent)} / month</b><span>Security deposit: ₹{formatAmount(room.securityDeposit)}</span></div>
                 </div>
-                <p className="modal-brokerage">Applicable one-time brokerage: <strong>50% of monthly rent (₹{formatAmount(room.brokerageAmount)})</strong></p>
+                <p className="modal-brokerage">Applicable one-time brokerage: <strong>{room.brokeragePercentage}% of monthly rent (₹{formatAmount(getBrokerageAmount(room))})</strong></p>
                 <form className="enquiry-form" onSubmit={(event) => void submitEnquiry(event)}>
                   <fieldset disabled={busy}>
                     <label>Full Name<input name="name" autoComplete="name" maxLength={100} required /></label>
